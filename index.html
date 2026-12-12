@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色阶工坊 · Tonebench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#202022;background:#f7f7f4;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,footer,.row,.tools,.brand,.fields{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{height:84px;border-bottom:1px solid #deded9}
+.brand{font-size:20px;font-weight:750}
+.logo{display:flex;width:30px;height:30px;transform:skew(-15deg);border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#25233d 33%,#735bf8 33% 67%,#f59e61 67%)}
+button,input{color:inherit;font:inherit}
+button{border:1px solid #dbdbd6;background:white;border-radius:10px;cursor:pointer;padding:9px 16px;font-weight:550}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid #2386fe;outline-offset:3px}
+.solid{background:#232326;color:white;border-color:transparent}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.2vw,44px);letter-spacing:-.04em;line-height:1.3}
+h2{font-size:18px}
+.intro{padding:34px 0 25px;flex-wrap:wrap;gap:20px}
+.intro p,small,footer{color:#64646b}
+.intro p{margin-top:6px}
+input[type=color]{cursor:pointer;padding:0;width:38px;height:38px;border:none;background:transparent;overflow:hidden;border-radius:8px}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-webkit-color-swatch{border:0}
+input[type=text]{font:600 17px Consolas,monospace;border:0;width:92px;text-transform:uppercase}
+.fields{background:white;border:1px solid #dcdcd7;border-radius:12px;padding:7px 10px 7px 7px}
+.swatch{height:30px;width:30px;border:0;border-radius:50%;padding:0}
+#presets{gap:9px}
+#ramp{display:grid;grid-template-columns:repeat(11,1fr);overflow:hidden;border-radius:18px}
+#ramp button{position:relative;border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;flex-direction:column;height:clamp(135px,12vw,170px);padding:16px 0;font:600 15px Consolas,monospace}
+#ramp button:focus-visible{outline:3px dashed currentColor;outline-offset:-6px}
+#ramp button[aria-pressed=true]:after{content:"✓";display:grid;place-items:center;position:absolute;top:calc(50% - 14px);border:1.5px solid;border-radius:50%;width:27px;height:27px}
+#ramp span{font:13px Consolas,monospace}
+.bar{margin:14px 0 22px;flex-wrap:wrap}
+code{font-family:Consolas,monospace}
+.link{color:#424249;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding:5px}
+section{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+article{background:white;border:1px solid #e5e5df;border-radius:20px;padding:23px}
+.switch{border-radius:10px;padding:3px;background:#f2f2f0;display:flex}
+.switch button{font-size:13px;color:#666;padding:5px 12px;border:0;border-radius:8px;background:none}
+.switch [aria-pressed=true]{color:#19191a;background:white;box-shadow:0 1px 4px #2020201c}
+#specimen{display:flex;align-items:center;gap:24px;min-height:171px;margin-top:17px;border-radius:14px;overflow:hidden;border:1px solid #0001;padding:20px}
+#art{width:32%;align-self:stretch;border-radius:9px;min-height:122px}
+#sample{min-width:0;flex:1}
+#sample b{font-size:24px;display:block;letter-spacing:-.02em}
+#sample p{overflow-wrap:anywhere;margin-top:8px}
+#ratio{font:600 38px/1.1 Consolas,monospace;letter-spacing:-.06em}
+#tests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 14px}
+.result{border-radius:10px;background:#f4f5f4;padding:11px 0;text-align:center;font-size:13px}
+.result strong{display:block;color:#0c7153;font-size:15px;margin-top:4px}
+.result .fail{color:#b54119}
+#fix{width:100%;padding:9px 5px;font-size:14px}
+#fix:disabled{background:#eff7f2;color:#22674a;border-color:transparent;cursor:default}
+footer{font-size:13px;padding:20px 0 30px;flex-wrap:wrap}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#232326;color:white;padding:10px 22px;border-radius:16px;text-align:center;pointer-events:none}
+#toast:empty{display:none}
+dialog{width:min(450px,90%);border:0;border-radius:18px;padding:24px}
+textarea{width:100%;height:280px;resize:vertical}
+@media(max-width:880px){
+  section{grid-template-columns:1fr}
+  #ramp{grid-template-columns:repeat(6,1fr)}
+  #ramp button{height:110px}
+  #ramp button:last-child{grid-column:span 2}
+  .intro{padding-top:22px}
+}
+@media(max-width:590px){
+  header{height:68px}
+  .brand{font-size:17px;gap:8px}
+  .logo{width:22px;height:23px}
+  .tools{gap:6px}
+  button{font-size:13px;padding:9px 10px}
+  .intro>.tools{flex-wrap:wrap;gap:12px}
+  #presets{gap:6px}
+  .swatch{height:24px;width:24px}
+  #ramp{grid-template-columns:repeat(4,1fr)}
+  #ramp button{padding:9px 0;height:94px}
+  #ramp span{font-size:12px}
+  .bar{gap:4px;font-size:13px}
+  article{padding:15px}
+  #specimen{gap:14px;padding:13px}
+  #sample b{font-size:20px}
+  #ratio{font-size:30px}
+  #tests{gap:4px}
+  .result{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"></span>色阶工坊</div>
+  <div class="tools"><button id="reset">重置</button><button id="save" class="solid">↓ 导出 CSS</button></div>
+</header>
+<main>
+  <div class="row intro">
+    <div><h1>从一抹色，到一整套。</h1><p>选择主色，生成 11 级色阶，再试试文字是否清晰。</p></div>
+    <div class="tools">
+      <div class="fields"><input type="color" id="picker" aria-label="选择主色"><input type="text" id="hex" aria-label="主色十六进制值" maxlength="7" spellcheck="false"></div>
+      <div id="presets" class="tools" aria-label="主色预设"></div>
+    </div>
+  </div>
+  <div id="ramp" aria-label="选择文字色阶"></div>
+  <div class="row bar">
+    <div>文字色 <code id="choice"></code> <button class="link" id="copy">复制色值</button></div>
+    <button id="css" class="link">复制 CSS 变量</button>
+  </div>
+  <section>
+    <article>
+      <div class="row"><h2>排版预览</h2>
+        <div class="switch"><button id="light">浅色背景</button><button id="dark">深色背景</button></div>
+      </div>
+      <div id="specimen">
+        <svg id="art" viewBox="0 0 160 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="160" height="140"/><circle cx="104" cy="51" r="33"/>
+          <path d="M0 46 Q50 48 99 102 T200 135 V150 H0Z"/>
+          <path d="M0 122 Q67 109 99 83 T165 57 V145 H0Z"/>
+          <path d="M0 85 Q70 86 135 150 H0Z"/>
+        </svg>
+        <div id="sample"><b>暮色里的远山</b><p contenteditable="plaintext-only" role="textbox" aria-label="自定义预览文字">天光沿着山脊缓缓落下。点击这里，换成你自己的文字。</p></div>
+      </div>
+    </article>
+    <article>
+      <div class="row"><h2>文字对比度</h2><output id="ratio"></output></div>
+      <div id="tests"></div>
+      <button id="fix"></button>
+    </article>
+  </section>
+</main>
+<footer><span>WCAG 2.2 · 正文 AA ≥ 4.5，大字 AA ≥ 3，正文 AAA ≥ 7</span><span id="bgLabel"></span></footer>
+<div id="toast" role="status"></div>
+<dialog><form method="dialog"><p>浏览器限制了剪贴板，请手动复制</p><textarea readonly aria-label="待复制内容"></textarea><button>关闭</button></form></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const presets = {'鸢尾紫':'#6751DE','海蓝':'#1769CF','松绿':'#008267','落日橙':'#EF682A','玫红':'#CF3474'};
+const levels = [50,100,200,300,400,500,600,700,800,900,950];
+const white = '#FFFFFF', black = '#000000', night = '#17171E';
+const swatches = [], original = document.querySelector('#sample p').textContent;
+let colors, selected, bg, timer;
+function rgb(hex) {
+  return hex.slice(1).match(/../g).map(pair => parseInt(pair,16));
+}
+function tint(hex, end, fraction) {
+  const target = rgb(end);
+  return '#' + rgb(hex).map((c,i) => Math.round(c+(target[i]-c)*fraction)
+    .toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function luminance(hex) {
+  const [r,g,b] = rgb(hex).map(c => c/255).map(x =>
+    x <= 0.04045 ? x/12.92 : ((x+0.055)/1.055)**2.4);
+  return .2126*r + .7152*g + .0722*b;
+}
+function contrast(a,b) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+function notice(text) {
+  clearTimeout(timer);
+  $('toast').textContent=text;
+  timer=setTimeout(()=>$('toast').textContent='',2200);
+}
+function preview() {
+  const ink=colors[selected], ratio=contrast(ink,bg);
+  swatches.forEach((el,i)=>el.setAttribute('aria-pressed',i===selected));
+  $('choice').textContent=levels[selected]+' · '+ink;
+  $('specimen').style.background=bg;
+  $('sample').style.color=ink;
+  $('bgLabel').textContent='背景 '+bg;
+  $('light').setAttribute('aria-pressed',bg===white);
+  $('dark').setAttribute('aria-pressed',bg===night);
+  $('ratio').textContent=(Math.floor(ratio*100)/100).toFixed(2)+' : 1';
+  $('tests').replaceChildren();
+  for (const [label,min] of [['正文 AA',4.5],['大字 AA',3],['正文 AAA',7]]) {
+    const cell=document.createElement('div'), result=document.createElement('strong');
+    cell.className='result';
+    cell.textContent=label;
+    result.textContent=ratio>=min?'✓ 通过':'× 未通过';
+    result.className=ratio>=min?'':'fail';
+    cell.append(result);
+    $('tests').append(cell);
+  }
+  const best=levels.map((_,i)=>i).filter(i=>contrast(colors[i],bg)>=4.5)
+    .sort((i,j)=>Math.abs(i-selected)-Math.abs(j-selected))[0];
+  $('fix').disabled=ratio>=4.5;
+  $('fix').textContent=ratio>=4.5?'✓ 当前色阶符合正文 AA':'改用 '+levels[best]+' 级，达到正文 AA →';
+  $('fix').onclick=()=>{selected=best;preview();swatches[selected].focus()};
+}
+function generate(hex) {
+  $('picker').value=hex;
+  $('hex').value=hex;
+  colors=[...[.93,.83,.65,.45,.23].map(t=>tint(hex,white,t)),hex,
+    ...[.16,.33,.51,.68,.84].map(t=>tint(hex,black,t))];
+  swatches.forEach((el,i)=>{
+    const color=colors[i];
+    el.style.background=color;
+    el.style.color=contrast(color,black)>contrast(color,white)?black:white;
+    el.textContent=levels[i];
+    const label=document.createElement('span');
+    label.textContent=color;
+    el.append(label);
+  });
+  Array.from($('art').children).forEach((shape,i)=>shape.setAttribute('fill',colors[[2,0,5,7,9][i]]));
+  preview();
+}
+function variables() {
+  return [':root {',...levels.map((level,i)=>'  --tone-'+level+': '+colors[i]+';'),
+    '  --text: var(--tone-'+levels[selected]+');','  --surface: '+bg+';','}'].join('\n');
+}
+async function copy(text) {
+  try {await navigator.clipboard.writeText(text);notice('已复制')}
+  catch {
+    const field=document.querySelector('textarea');
+    field.value=text;
+    document.querySelector('dialog').showModal();
+    field.select();
+  }
+}
+for (const [name,color] of Object.entries(presets)) {
+  const btn=document.createElement('button');
+  btn.className='swatch';
+  btn.style.background=color;
+  btn.title=name+' '+color;
+  btn.setAttribute('aria-label',btn.title);
+  btn.onclick=()=>generate(color);
+  $('presets').append(btn);
+}
+levels.forEach((level,i)=>{
+  const btn=document.createElement('button');
+  btn.onclick=()=>{selected=i;preview()};
+  swatches.push(btn);
+  $('ramp').append(btn);
+});
+$('picker').oninput=e=>generate(e.target.value.toUpperCase());
+$('hex').onchange=e=>{
+  let value=e.target.value.trim().replace(/^#/,'').toUpperCase();
+  if (/^[A-F0-9]{3}$/.test(value)) value=value.replace(/./g,'$&$&');
+  if (/^[A-F0-9]{6}$/.test(value)) generate('#'+value);
+  else {notice('请输入 3 或 6 位十六进制色值');e.target.value=colors[5]}
+};
+$('hex').onkeydown=e=>{if (e.key==='Enter') e.target.blur()};
+$('light').onclick=()=>{bg=white;preview()};
+$('dark').onclick=()=>{bg=night;preview()};
+$('copy').onclick=()=>copy(colors[selected]);
+$('css').onclick=()=>copy(variables());
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([variables()],{type:'text/css'}));
+  link.download='tonebench-'+colors[5].slice(1)+'.css';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+$('reset').onclick=()=>{
+  bg=white;
+  selected=5;
+  document.querySelector('#sample p').textContent=original;
+  generate(presets['鸢尾紫']);
+};
+$('reset').click();
+</script>
+</body>
+</html>
